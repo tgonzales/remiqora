@@ -33,6 +33,17 @@ for (const file of files.filter((f) => f.startsWith('frontend/src/') && !PALETTE
   if (left) warnings.push(`${file}: upstream accent colour written out (${[...new Set(left)].join(', ')}); add a rule or list the file as a palette`)
 }
 
+// 2b. every colour token of upstream's theme is redefined by ours, or kept on purpose
+const KEPT_TOKENS = new Set(['--color-status-queued', '--color-status-done', '--color-status-failed', '--color-status-cancelled'])
+const themeBlock = /@theme\s*\{([\s\S]*?)\n\}/.exec(fs.readFileSync(path.join(root, 'frontend/src/style.css'), 'utf8'))
+if (!themeBlock) problems.push('frontend/src/style.css has no @theme block any more: upstream changed how it defines colours, review brand/theme.css')
+else {
+  const ours = fs.readFileSync(path.join(root, 'brand/theme.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+  for (const [, token] of themeBlock[1].replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/(--color-[a-z0-9-]+)\s*:/g)) {
+    if (!KEPT_TOKENS.has(token) && !new RegExp(`${token}\\s*:`).test(ours)) problems.push(`upstream's theme has a colour token brand/theme.css does not redefine: ${token} (add it there, or to KEPT_TOKENS in brand/check.mjs)`)
+  }
+}
+
 // 3. a finished build
 const distArg = process.argv.indexOf('--dist')
 if (distArg !== -1) {

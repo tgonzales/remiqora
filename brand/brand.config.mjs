@@ -56,6 +56,20 @@ export const rules = [
   { id: 'midi-bg', required: true, files: /^frontend\/src\/(audio\/miniMidiPlayer\.ts|components\/editor\/PianoRoll\.vue|components\/shared\/MidiPanel\.vue)$/, find: '#161922', replace: '#1a1510' },
   { id: 'midi-grid', required: true, files: /^frontend\/src\/audio\/miniMidiPlayer\.ts$/, find: '#232936', replace: '#2e251c' },
 
+  // --- frontend, since upstream 0.7: the Notes score editor and the mini waveform write the accents out ---------
+  ...Object.entries({
+    '#a855f7': '#b9722a',              // accent1, brass
+    '#ec4899': '#a9512b',              // accent2, copper
+    '#d8b4fe': '#e9c27d',              // light accent for thin lines and small text
+    '#c084fc': '#d99a4a',              // the vocal notes on the overview strip
+    '#f9a8d4': '#e9c27d',              // text of a selected chord chip, on its copper tint
+    'rgba(236,72,153,': 'rgba(169,81,43,',
+  }).map(([from, to]) => ({
+    id: `score-${from}`, required: true,
+    files: /^frontend\/src\/components\/(score\/.*|shared\/MiniWave\.vue)$/,
+    find: from, replace: to,
+  })),
+
   // --- desktop ----------------------------------------------------------------------------------------------------
   { id: 'desktop-app-id', required: true, files: /^desktop\/electron-builder\.yml$/, find: 'io.github.inikolax.remiqora', replace: brand.appId },
   // installer file names carry no space: NiX-Studio-Setup-0.6.0.exe
@@ -83,6 +97,7 @@ export const applyTargets = [
   'desktop/renderer', 'desktop/src', 'desktop/electron-builder.yml',
   'backend/app', 'backend/run.sh', 'backend/run.bat',
   'scripts', '*.sh', '*.bat', '*.ps1',
+  ':(exclude)brand', // the layer's own scripts are not upstream's
 ]
 
 /** Brand files copied over upstream ones: [from (in brand/assets), to (repo-relative)]. */

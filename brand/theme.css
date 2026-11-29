@@ -5,6 +5,8 @@
  * Contrast, checked against bg / panel / panel-2:
  *   text      15.2 / 13.9 / 12.6     text-dim  7.0 / 6.4 / 5.9     accent (light text) 11.2 / 10.2 / 9.3
  *   accent1    4.9 /  4.5 /  4.1 as text; white on accent1 3.8, on accent2 5.2 (upstream: 4.0 and 3.5)
+ *   Every colour token of upstream's @theme is either redefined here or listed as kept in check.mjs:
+ *   a token upstream adds later would otherwise keep upstream's purple, and the check fails until it is placed.
  *   slider track 4.1 on panel (upstream 3.3)
  */
 :root {
@@ -18,6 +20,11 @@
   --color-accent1: #b9722a;     /* brass */
   --color-accent2: #a9512b;     /* copper */
   --color-accent: #e9c27d;      /* polished brass, for small text */
+  /* since upstream 0.7: fills behind white text (5.5:1 and 7.0:1) and accent-coloured text such as links
+   * (7.8 / 7.1 / 6.5 on bg / panel / panel-2) */
+  --color-accent1-strong: #9a5a1c;
+  --color-accent2-strong: #8f4326;
+  --color-accent1-text: #d99a4a;
   --color-status-running: #5fc4b4;  /* verdigris, in place of sky blue */
 }
 

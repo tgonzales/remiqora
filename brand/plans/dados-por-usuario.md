@@ -19,6 +19,15 @@ coisas juntas mudam bastante o projeto em relação ao upstream.
   repetidos colidiriam no disco.
 - `settings` mistura o que é do usuário (`artist`) com o que é do servidor (`engine.<motor>`).
 
+## O que mudou com o upstream 0.7 (sincronizado em 29/11/2026)
+
+- O banco passou de 3 para 8 tabelas: além de `tracks`, `projects` e `settings`, há `jobs` (fila de geração no
+  servidor), `collections`, `collection_tracks`, `track_tags` e `pending_deletions` (lixeira de 30 dias).
+- A fila roda no servidor, fora de qualquer requisição: é o caso do risco 3 abaixo. Cada job precisa carregar
+  o dono, e o worker precisa abrir o banco desse dono ao gravar a faixa.
+- A lixeira apaga arquivos depois de 30 dias por uma tarefa de fundo: a mesma atenção vale para ela.
+- A estratégia de um banco por usuário continua válida; o levantamento das funções de `db.py` precisa ser refeito.
+
 ## Estratégia: um banco por usuário, sem editar o upstream
 
 Uma coluna "dono" exigiria reescrever as 22 funções do upstream, com conflito a cada merge. Trocar qual banco a

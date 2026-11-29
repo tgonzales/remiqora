@@ -22,6 +22,14 @@ fi
 (cd brand && npm ci --no-audit --no-fund)
 (cd frontend && { [ -d node_modules ] || npm ci --no-audit --no-fund; } && npm run build)
 
+# Since upstream 0.7 the server answers only to local host names unless told which others are its own.
+if [ -n "${NIX_PUBLIC_URL:-}" ]; then
+  public_host="${NIX_PUBLIC_URL#*://}"; public_host="${public_host%%/*}"
+  export REMIQORA_ALLOWED_HOSTS="${REMIQORA_ALLOWED_HOSTS:+$REMIQORA_ALLOWED_HOSTS,}$public_host"
+else
+  echo "warning: NIX_PUBLIC_URL is not set; the server will refuse requests for any host name but localhost" >&2
+fi
+
 cd backend
 # one worker: the upstream app keeps its job queue and GPU processes in this process's memory
 NIX_SSO=1 exec .venv/bin/python3 -m uvicorn nix.main:app --host "$HOST" --port "$PORT" --no-access-log \
