@@ -19,6 +19,8 @@ const brand = {
   },
 }
 
+const PT_BR = /^frontend\/src\/locales\/pt-BR(\.ts|\/.*)$/
+
 // The N of the mark, drawn in the same 24x24 box and stroke as upstream's R.
 const MARK_R = 'M7 19V5h5.5a3.75 3.75 0 0 1 0 7.5H7M12.5 12.5 17 19'
 const MARK_N = 'M7 19V5l10 14V5'
@@ -69,6 +71,19 @@ export const rules = [
     files: /^frontend\/src\/components\/(score\/.*|shared\/MiniWave\.vue)$/,
     find: from, replace: to,
   })),
+
+  // --- frontend: wording in Brazilian Portuguese only ------------------------------------------------------------
+  // Upstream's machine translation says "repintar" (repaint) for redoing a stretch of a track; "recriar" reads
+  // naturally. Every form goes through here: repintar, repinta, repintado, and the noun repintura.
+  {
+    id: 'pt-br-recriar', required: true, files: PT_BR,
+    find: /([Rr])epint(ura|[a-z]*)/g,
+    replace: (_match, r, rest) => (rest === 'ura' ? `${r}ecriação` : `${r}ecri${rest}`),
+  },
+  // The section is called DAW, as Brazilian musicians call it. Only the labels that name the section change (the
+  // menu entry and the library's "made in" labels); running text that says "o editor" stays.
+  { id: 'pt-br-daw-label', required: true, files: PT_BR, find: /(["']?editor["']?: )(["'])Editor\2/g, replace: '$1$2DAW$2' },
+  { id: 'pt-br-daw-origin', required: true, files: PT_BR, find: '"editor": "Do editor"', replace: '"editor": "Da DAW"' },
 
   // --- desktop ----------------------------------------------------------------------------------------------------
   { id: 'desktop-app-id', required: true, files: /^desktop\/electron-builder\.yml$/, find: 'io.github.inikolax.remiqora', replace: brand.appId },
