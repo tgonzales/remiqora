@@ -28,6 +28,7 @@ keys and i18n keys keep their upstream names.
 | `sync-upstream.sh` | Merges upstream and runs the check. |
 | `auth/gate.ts`, `cloud/`, `../backend/nix/` | Sign-in with Adaflow for the cloud server; off everywhere else. See [cloud/README.md](cloud/README.md). |
 | `scripts/` | ACE-Step on a RunPod pod for a studio that runs locally: deploy, start/stop, tunnel. See [scripts/README.md](scripts/README.md). |
+| `docs/` | Guides for people using the studio. [ace-ou-yue2.html](docs/ace-ou-yue2.html): when to use ACE-Step and when YuE2, and who does what in the editor (in Portuguese). |
 | `package.json` | The layer's own dependencies (`@adaflow/sdk`), apart from upstream's lockfile. Run `npm ci` here once. |
 
 ## Everyday use

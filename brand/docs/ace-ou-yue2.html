@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ACE-Step ou YuE2</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+  /* Layout: one reading column; the two engines sit side by side as a matched pair, then the editor table
+     spans the column. Dark-first, in NiX Studio's own earth tones: brass is ACE-Step, verdigris is YuE2. */
+  :root {
+    color-scheme: dark;
+    --bg: #15110d; --panel: #201a14; --panel-2: #2a2219; --line: #40332a;
+    --fg: #efe6d6; --dim: #ab9c88;
+    --ace: #d99a4a; --ace-tint: rgba(217, 154, 74, .13);
+    --yue: #5fc4b4; --yue-tint: rgba(95, 196, 180, .12);
+    --other: #b7a892; --other-tint: rgba(171, 156, 136, .12);
+    --warn: #e9a23b; --warn-tint: rgba(233, 162, 59, .12);
+    --display: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+    --body: 'Inter', system-ui, 'Segoe UI', Roboto, sans-serif;
+  }
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) {
+      color-scheme: light;
+      --bg: #f3ead9; --panel: #fbf5ea; --panel-2: #efe3cd; --line: #d6c5a8;
+      --fg: #2a2018; --dim: #6b5a47;
+      --ace: #8a4f12; --ace-tint: rgba(138, 79, 18, .10);
+      --yue: #1c6a61; --yue-tint: rgba(28, 106, 97, .10);
+      --other: #6b5a47; --other-tint: rgba(107, 90, 71, .10);
+      --warn: #8a5a00; --warn-tint: rgba(138, 90, 0, .10);
+    }
+  }
+  :root[data-theme="light"] {
+    color-scheme: light;
+    --bg: #f3ead9; --panel: #fbf5ea; --panel-2: #efe3cd; --line: #d6c5a8;
+    --fg: #2a2018; --dim: #6b5a47;
+    --ace: #8a4f12; --ace-tint: rgba(138, 79, 18, .10);
+    --yue: #1c6a61; --yue-tint: rgba(28, 106, 97, .10);
+    --other: #6b5a47; --other-tint: rgba(107, 90, 71, .10);
+    --warn: #8a5a00; --warn-tint: rgba(138, 90, 0, .10);
+  }
+
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.6 var(--body); }
+  .page {
+    max-width: 880px; margin: 0 auto; padding-block: 40px 64px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+    display: flex; flex-direction: column; gap: 44px;
+  }
+  section { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; line-height: 1.2; }
+  h1 { font-size: clamp(1.9rem, 5vw, 2.6rem); font-weight: 700; letter-spacing: -.01em; }
+  h2 { font-size: 1.4rem; font-weight: 600; }
+  h3 { font-size: 1.05rem; font-weight: 600; }
+  p { margin: 0; max-width: 68ch; }
+  .dim { color: var(--dim); }
+  .small { font-size: .875rem; }
+  strong { font-weight: 600; }
+  code { font: .9em ui-monospace, 'Cascadia Mono', Consolas, monospace; background: var(--panel-2); padding: .1em .35em; border-radius: 4px; }
+  .ace { color: var(--ace); } .yue { color: var(--yue); }
+
+  .answer { font-size: 1.15rem; line-height: 1.55; }
+  .answer strong { font-weight: 600; }
+
+  /* the pair */
+  .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .engine { background: var(--panel); border: 1px solid var(--line); border-top: 3px solid var(--c); border-radius: 10px; padding: 20px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .engine.is-ace { --c: var(--ace); } .engine.is-yue { --c: var(--yue); }
+  .engine h3 { font-size: 1.3rem; color: var(--c); }
+  .engine .role { font-weight: 500; }
+  .facts { display: grid; grid-template-columns: 1fr; gap: 10px; margin: 0; }
+  .facts div { display: flex; flex-direction: column; gap: 1px; }
+  .facts dt { font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--dim); }
+  .facts dd { margin: 0; }
+
+  /* choose */
+  .choose { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .choose > div { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .choose ul { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: 8px; }
+  .choose li::marker { color: var(--c); }
+  .choose .is-ace { --c: var(--ace); } .choose .is-yue { --c: var(--yue); }
+  .choose h3 { color: var(--c); }
+
+  /* workflow: a real sequence, so it is numbered */
+  .flow { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; counter-reset: step; }
+  .flow li { counter-increment: step; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 6px; min-width: 0; font-size: .9rem; }
+  .flow li::before { content: counter(step); font: 600 .8rem var(--display); color: var(--dim); }
+  .flow b { font-weight: 600; font-size: .95rem; }
+  .flow .pill { align-self: flex-start; }
+
+  /* pills */
+  .pill { display: inline-block; white-space: nowrap; font-size: .78rem; font-weight: 600; padding: 2px 9px; border-radius: 99px; border: 1px solid var(--c); color: var(--c); background: var(--t); }
+  .pill.ace { --c: var(--ace); --t: var(--ace-tint); }
+  .pill.yue { --c: var(--yue); --t: var(--yue-tint); }
+  .pill.other { --c: var(--other); --t: var(--other-tint); }
+
+  /* table */
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; }
+  .filters button { font: 500 .875rem var(--body); color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 99px; padding: 6px 14px; cursor: pointer; }
+  .filters button[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+  .filters button:focus-visible, a:focus-visible { outline: 2px solid var(--ace); outline-offset: 2px; }
+  .scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+  table { border-collapse: collapse; width: 100%; min-width: 620px; font-size: .92rem; }
+  th, td { text-align: left; vertical-align: top; padding: 11px 14px; border-bottom: 1px solid var(--line); }
+  th { font: 600 .75rem var(--body); letter-spacing: .06em; text-transform: uppercase; color: var(--dim); background: var(--panel-2); }
+  tr:last-child td { border-bottom: 0; }
+  td:first-child { font-weight: 500; white-space: nowrap; }
+  td .pill + .pill { margin-left: 4px; }
+  .num { font-variant-numeric: tabular-nums; text-align: right; }
+  th.num { text-align: right; }
+
+  .note { border-left: 3px solid var(--warn); background: var(--warn-tint); padding: 14px 16px; border-radius: 0 8px 8px 0; display: flex; flex-direction: column; gap: 8px; }
+  .note h3 { color: var(--warn); }
+  .cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .cols > div { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  ul.plain { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: 6px; max-width: 68ch; }
+  footer { border-top: 1px solid var(--line); padding-top: 20px; display: flex; flex-direction: column; gap: 8px; }
+  a { color: var(--ace); }
+
+  @media (max-width: 700px) {
+    .pair, .choose, .cols { grid-template-columns: 1fr; }
+    .flow { grid-template-columns: 1fr; }
+    .flow li { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+  }
+</style>
+</head>
+<body>
+
+<main class="page">
+  <section>
+    <p class="small dim">NiX Studio · guia de uso dos motores · versão 0.7</p>
+    <h1><span class="ace">ACE-Step</span> ou <span class="yue">YuE2</span></h1>
+    <p class="answer">O <strong class="yue">YuE2</strong> faz a canção inteira e canta a letra com mais fidelidade. O <strong class="ace">ACE-Step</strong> é rápido, aceita uma faixa de referência e é o motor que trabalha dentro do Editor. Na prática: a canção nasce em um dos dois, e a partir do momento em que ela vai para a linha do tempo, quem mexe nela é o ACE-Step.</p>
+    <p class="dim small">Este guia vem da documentação e do código da versão 0.7. Não inclui testes de escuta feitos por nós: as observações sobre qualidade são as do autor do projeto original.</p>
+  </section>
+
+  <section aria-labelledby="h-pair">
+    <h2 id="h-pair">Os dois motores lado a lado</h2>
+    <div class="pair">
+      <article class="engine is-ace">
+        <h3>ACE-Step 1.5</h3>
+        <p class="role">Rápido e flexível. Gera, refaz e completa.</p>
+        <dl class="facts">
+          <div><dt>Como você pede</dt><dd>Uma descrição em texto livre, ou letra própria com tags de estilo, ou sem vocal.</dd></div>
+          <div><dt>Duração</dt><dd>10 a 300 segundos, em lotes de 1, 2 ou 4 variantes.</dd></div>
+          <div><dt>A partir de uma faixa</dt><dd>Cover, refazer um trecho, extrair uma parte, adicionar uma parte, concluir a composição.</dd></div>
+          <div><dt>Controle fino</dt><dd>BPM, tom, compasso, idioma do vocal, semente. Marcações de interpretação na letra, como <code>(whisper)</code> e <code>(falsetto)</code>.</dd></div>
+          <div><dt>Seu próprio estilo</dt><dd>Treino de LoRA pelo navegador, com a sua voz ou o seu estilo.</dd></div>
+          <div><dt>Licença das faixas</dt><dd>MIT. Os autores do modelo declaram que a música gerada pode ter uso comercial.</dd></div>
+        </dl>
+      </article>
+      <article class="engine is-yue">
+        <h3>YuE2-3B</h3>
+        <p class="role">A canção completa, com a melodia planejada antes do áudio.</p>
+        <dl class="facts">
+          <div><dt>Como você pede</dt><dd>Letra dividida em seções e tags de estilo. O idioma da canção é a primeira tag.</dd></div>
+          <div><dt>Duração</dt><dd>Automática, pelo tamanho da letra, ou de 1 a 8 minutos. Lotes de 1 a 4.</dd></div>
+          <div><dt>A partir de uma faixa</dt><dd>Só a melodia: o SheetSage2 transcreve melodia e acordes de uma música para você reutilizar.</dd></div>
+          <div><dt>Controle fino</dt><dd>O plano de melodia: sem plano, seguir uma melodia sua, ou melodia e acordes escritos pelo modelo. Edita-se no editor de Notas.</dd></div>
+          <div><dt>Qualidade</dt><dd>Rascunho, Normal ou Final. A precisão Normal pede cerca de 9 GB de memória de vídeo; a de rascunho serve para placas de 8 GB ou menos.</dd></div>
+          <div><dt>Licença das faixas</dt><dd>CC BY-NC 4.0. <strong>Sem uso comercial</strong> e com atribuição obrigatória.</dd></div>
+        </dl>
+      </article>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-choose">
+    <h2 id="h-choose">Quando usar cada um</h2>
+    <div class="choose">
+      <div class="is-ace">
+        <h3>Vá de ACE-Step quando</h3>
+        <ul>
+          <li>a faixa vai ser vendida, publicada ou entregue a um cliente;</li>
+          <li>você quer testar ideias depressa, com várias variantes curtas;</li>
+          <li>já existe uma faixa e o trabalho é mudar parte dela: outro estilo, um trecho refeito, um instrumento a mais;</li>
+          <li>você precisa de uma faixa sem vocal, ou de isolar um instrumento;</li>
+          <li>o som tem de seguir um estilo treinado por você (LoRA);</li>
+          <li>o trabalho acontece dentro do Editor.</li>
+        </ul>
+      </div>
+      <div class="is-yue">
+        <h3>Vá de YuE2 quando</h3>
+        <ul>
+          <li>a letra é o centro da música e precisa ser cantada como foi escrita;</li>
+          <li>a canção é longa, de 3 a 8 minutos, com estrutura de verso e refrão;</li>
+          <li>você já tem a melodia, tocada, desenhada ou tirada de outra música, e quer a canção em volta dela;</li>
+          <li>o idioma é um em que o ACE-Step costuma errar a letra;</li>
+          <li>o uso é pessoal, de estudo ou de demonstração, sem fim comercial.</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3>A letra cantada, medida pelo autor do projeto</h3>
+    <p class="small dim">Uma canção curta por idioma e por motor, com o vocal transcrito por reconhecimento de fala. O número é quanto da letra original apareceu na transcrição. O próprio autor pede para ler como direção, não como veredito: é uma amostra só por idioma.</p>
+    <div class="scroll">
+      <table style="min-width: 380px">
+        <thead><tr><th>Idioma</th><th class="num">ACE-Step</th><th class="num">YuE2</th></tr></thead>
+        <tbody>
+          <tr><td>Português</td><td class="num">82 %</td><td class="num">98 %</td></tr>
+          <tr><td>Inglês</td><td class="num">70 %</td><td class="num">100 %</td></tr>
+          <tr><td>Espanhol</td><td class="num">71 %</td><td class="num">100 %</td></tr>
+          <tr><td>Italiano</td><td class="num">92 %</td><td class="num">100 %</td></tr>
+          <tr><td>Japonês</td><td class="num">14 %</td><td class="num">95 %</td></tr>
+          <tr><td>Média de 20 idiomas</td><td class="num">54 %</td><td class="num">90 %</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-editor">
+    <h2 id="h-editor">No Editor: quem faz o quê</h2>
+    <p>O Editor é uma linha do tempo com várias pistas. Mixar, cortar, aplicar efeitos e exportar não usam motor nenhum. Os motores entram pelo <strong>arranjador de IA</strong>, pelo painel de <strong>Samples</strong> e pelas ações de stems e notas. O YuE2 não tem botão no arranjador: ele só aparece ali de forma indireta, na transcrição para MIDI.</p>
+
+    <div class="filters" role="group" aria-label="Filtrar por motor">
+      <button type="button" id="f-all" data-filter="all" aria-pressed="true">Tudo</button>
+      <button type="button" id="f-ace" data-filter="ace" aria-pressed="false">ACE-Step</button>
+      <button type="button" id="f-yue" data-filter="yue" aria-pressed="false">YuE2</button>
+      <button type="button" id="f-other" data-filter="other" aria-pressed="false">Outros</button>
+    </div>
+    <div class="scroll">
+      <table id="editor-table">
+        <thead><tr><th>Ação no Editor</th><th>Quem faz</th><th>O que saber</th></tr></thead>
+        <tbody>
+          <tr data-e="ace"><td>Adicionar uma parte</td><td><span class="pill ace">ACE-Step base</span></td><td>Bateria, baixo, guitarra, cordas, vocal e outros, escritos no andamento e no tom das pistas que você escolher. Exige o modelo <strong>base</strong> (cerca de 4,8 GB); o turbo não faz isso.</td></tr>
+          <tr data-e="ace other"><td>Refazer um trecho</td><td><span class="pill ace">ACE-Step</span><span class="pill other">Stable Audio 3</span></td><td>Reescreve a região do loop e mantém o resto. Com o Stable Audio é questão de segundos, mas só instrumental.</td></tr>
+          <tr data-e="ace other"><td>Continuar a faixa</td><td><span class="pill ace">ACE-Step</span><span class="pill other">Stable Audio 3</span></td><td>Estende por um número de compassos, a partir do fim ou do fim do loop.</td></tr>
+          <tr data-e="ace other"><td>Cover das pistas</td><td><span class="pill ace">ACE-Step</span><span class="pill other">Stable Audio 3</span></td><td>Uma versão em outro estilo, com controle de quanto se afasta do original.</td></tr>
+          <tr data-e="other"><td>Samples</td><td><span class="pill other">Stable Audio 3</span></td><td>One-shots, loops de 1 a 8 compassos no andamento do projeto e texturas. Pode rodar na CPU, sem tirar o motor da GPU.</td></tr>
+          <tr data-e="other"><td>Separar em stems</td><td><span class="pill other">Demucs</span></td><td>Vocal, bateria, baixo e o resto. Roda junto com o motor ativo, sem desligá-lo.</td></tr>
+          <tr data-e="yue"><td>Notas para MIDI</td><td><span class="pill yue">YuE2</span></td><td>O transcritor (MuScriptor) roda dentro do servidor do YuE2. Se outro motor estiver na GPU, ele é descarregado para o YuE2 subir.</td></tr>
+          <tr data-e="other"><td>Mixar, cortar, efeitos, exportar</td><td><span class="pill other">Nenhum motor</span></td><td>Tudo no navegador. Exporta WAV ou MP3, ou stems com projeto do Reaper ou DAWproject.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="small dim">Cada execução do arranjador devolve de 2 a 4 variantes, cada uma em uma pista ao lado da original. Você ouve, fica com a melhor e segue para a próxima parte.</p>
+  </section>
+
+  <section aria-labelledby="h-flow">
+    <h2 id="h-flow">Um caminho que usa os dois</h2>
+    <ol class="flow">
+      <li><b>Canção</b><span class="pill yue">YuE2</span><span>Letra fiel e estrutura completa.</span></li>
+      <li><b>Stems</b><span class="pill other">Demucs</span><span>Vocal, bateria, baixo, resto.</span></li>
+      <li><b>Editor</b><span class="pill other">Sem motor</span><span>Os quatro stems viram quatro pistas.</span></li>
+      <li><b>Arranjo</b><span class="pill ace">ACE-Step</span><span>Refazer trechos, somar instrumentos.</span></li>
+      <li><b>Exportar</b><span class="pill other">Sem motor</span><span>Mix final ou stems para outro DAW.</span></li>
+    </ol>
+    <p>Funciona, mas a faixa final <strong>herda a restrição do YuE2</strong>: se o vocal ou qualquer trecho veio dele, o resultado não pode ter uso comercial. Para uma entrega comercial, o mesmo caminho começa com a canção feita no ACE-Step.</p>
+  </section>
+
+  <section aria-labelledby="h-care">
+    <h2 id="h-care">Três cuidados</h2>
+    <div class="note">
+      <h3>Licença decide antes do gosto</h3>
+      <p>Faixas do YuE2 são CC BY-NC: sem uso comercial. O mesmo vale para as partituras do SheetSage2 e para o MIDI do MuScriptor. O app marca as faixas do YuE2 na biblioteca. Antes de publicar ou vender, confira os termos atuais de cada modelo na página dele.</p>
+    </div>
+    <div class="cols">
+      <div>
+        <h3>Trocar de motor custa tempo</h3>
+        <p>Só um motor fica na GPU por vez. A fila aceita tomadas de motores diferentes e troca sozinha, mas cada troca descarrega um modelo e carrega outro. Agrupe as tomadas por motor. E lembre que <strong>Notas para MIDI</strong> puxa o YuE2 para a GPU no meio de uma sessão de ACE-Step.</p>
+      </div>
+      <div>
+        <h3>ACE-Step na RunPod</h3>
+        <p>Com o motor rodando no pod, o estúdio local não encontra os arquivos do modelo base. Por isso <strong>Adicionar uma parte</strong> fica desligado nessa configuração. Refazer, continuar e cover, que usam o turbo, seguem disponíveis.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="small dim">
+    <p>Fontes: documentação e código do Remiqora 0.7, base do NiX Studio. O teste de idiomas é do autor original, de outubro de 2026.</p>
+    <p>Não confirmado por nós: velocidade real de cada motor na sua placa e a qualidade percebida do áudio. Vale um teste de escuta com o seu repertório antes de fixar um padrão para os clientes.</p>
+  </footer>
+</main>
+
+<script>
+  (function () {
+    var buttons = document.querySelectorAll('.filters button');
+    var rows = document.querySelectorAll('#editor-table tbody tr');
+    buttons.forEach(function (button) {
+      button.addEventListener('click', function () {
+        var filter = button.dataset.filter;
+        buttons.forEach(function (b) { b.setAttribute('aria-pressed', String(b === button)); });
+        rows.forEach(function (row) {
+          row.hidden = filter !== 'all' && row.dataset.e.split(' ').indexOf(filter) === -1;
+        });
+      });
+    });
+  })();
+</script>
+</body>
+</html>
