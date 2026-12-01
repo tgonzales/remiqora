@@ -2,6 +2,9 @@
 
 **Estado:** direção definida em 01/12/2026, em conversa. Ainda sem PRDs por camada nem datas.
 
+**Foco atual:** a DAW independente e o Maestro no Reaper. Humanização e masterização ficam fora por enquanto:
+dependem de buscar e homologar modelos em uma área que muda a cada mês, e o trabalho se perderia.
+
 **Prioridade:** a DAW independente e o Maestro no Reaper vêm primeiro. A web cloud tem prioridade baixa: não há
 demanda por ela neste momento. Ela fica descrita aqui para orientar as decisões das outras duas camadas, não
 para ser construída agora.
@@ -118,18 +121,40 @@ melhorar com as próximas gerações. A primeira versão convive com ela.
 | PRD de gravação de áudio e MIDI | Suspenso. Gravação é com o Reaper. |
 | Modo cloud atual (o app inteiro atrás do login) | Deixa de ser o alvo. A web cloud é uma interface própria e menor. |
 
-## O que validar antes dos PRDs
+## Validação do Maestro no Reaper (01/12/2026)
 
-Agora:
+Pesquisa de viabilidade, sem rodar o Reaper. Conclusão: é viável com script, sem extensão compilada.
 
-1. **Maestro no Reaper:** o que um script do Reaper consegue fazer (renderizar a seleção, chamar um servidor,
-   inserir a pista) e quanto atrito tem a instalação.
+**Há precedente funcionando.** O plugin Mirelo para Reaper (código aberto, MIT) faz geração, extensão e
+preenchimento de trechos de dentro do Reaper. É Lua puro com interface em ReaImGui, distribuído pelo ReaPack.
+O código dele mostra as peças de que precisamos:
 
-Quando a web cloud entrar na pauta:
+| Necessidade | Como o precedente resolve |
+|---|---|
+| Saber o trecho selecionado | Leitura da seleção de tempo do projeto. |
+| Renderizar o trecho para um arquivo | Ajusta as configurações de render do projeto e dispara a ação de render. |
+| Chamar um servidor | Executa o `curl` do sistema em segundo plano e acompanha por um arquivo de status, sem travar o Reaper. |
+| Inserir o resultado | Cria um item na pista a partir do arquivo de áudio. |
+| Interface | Painel em ReaImGui. |
+| Instalação | Repositório do ReaPack; o usuário precisa ter ReaPack e ReaImGui. |
 
-2. **Finalização:** uma cadeia simples de masterização sobre faixas geradas, comparada de ouvido com um serviço
+**O que o NiX Studio já oferece ao plugin.** O servidor local aceita chamadas de scripts na própria máquina, e
+expõe as rotas que o Maestro usa hoje: ligar o motor, enviar o pedido com o áudio de contexto, consultar o
+resultado e baixar o áudio.
+
+**O que falta do nosso lado.** A lógica do Maestro (como montar o pedido para cada modo, quantos passos por
+modelo, como ajustar o volume das variantes) está no frontend, em TypeScript. O plugin não tem como reaproveitar
+isso. Duas saídas: repetir a lógica em Lua, ou criar uma rota "Maestro" no backend que receba o áudio e os
+parâmetros e devolva as variantes. A segunda evita duas implementações e serve também a outros clientes.
+
+**Não verificado:** os nomes exatos das configurações de render, o comportamento no Windows e no macOS, e o
+atrito real da instalação para um usuário comum.
+
+## O que validar quando a web cloud entrar na pauta
+
+1. **Finalização:** uma cadeia simples de masterização sobre faixas geradas, comparada de ouvido com um serviço
    comercial; e o que "humanizar" faz de concreto no áudio.
-3. **LoRA na nuvem:** custo e duração de um treino típico, e como carregar o adaptador de cada usuário na
+2. **LoRA na nuvem:** custo e duração de um treino típico, e como carregar o adaptador de cada usuário na
    inferência.
 
 ## Riscos e pontos de atenção
@@ -146,8 +171,9 @@ Quando a web cloud entrar na pauta:
 ## Decisões em aberto
 
 1. Entre a DAW independente e o Maestro no Reaper, qual vem primeiro.
-2. Humanizar e masterizar foram pensados para a web cloud. Com ela em prioridade baixa, decidir se uma versão
-   desses recursos entra antes na DAW instalada.
+2. No plugin do Reaper: repetir a lógica do Maestro em Lua, ou criar uma rota "Maestro" no backend.
+
+Decidido em 01/12/2026: humanizar e masterizar não entram agora, nem na DAW instalada.
 
 Para quando a web cloud entrar na pauta:
 
