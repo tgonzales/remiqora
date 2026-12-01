@@ -3,6 +3,10 @@
 **Estado:** adiado em 22/11/2026. O modo cloud vai para homologação como está (login com Adaflow, dados
 compartilhados entre quem entra) e o foco passa para a UI. Este plano é retomado quando o uso justificar.
 
+**Atualização de 01/12/2026:** pela direção em [rumo-do-produto.md](rumo-do-produto.md), a web cloud passa a ter só
+geração, playlists, finalização e treino de LoRA, sem DAW. O que precisa ser separado por usuário fica bem menor
+do que este plano descreve, e ele precisa ser reescrito antes de ser usado.
+
 **Por que foi adiado:** separar dados por usuário obriga a guardar os áudios fora da máquina (R2), e as duas
 coisas juntas mudam bastante o projeto em relação ao upstream.
 

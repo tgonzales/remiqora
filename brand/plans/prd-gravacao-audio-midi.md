@@ -1,9 +1,8 @@
 # PRD: gravação de áudio e MIDI na DAW
 
-**Estado:** proposta, de 01/12/2026. Nada implementado. A execução fica para depois da próxima versão do
-upstream, junto com os outros recursos novos.
-
-**Decisão pedida:** aprovar o escopo da fase 1 (gravar áudio em uma pista) e a ordem das fases.
+**Estado:** suspenso em 01/12/2026, no mesmo dia em que foi escrito. Pela direção em
+[rumo-do-produto.md](rumo-do-produto.md), gravação de instrumentos fica com o Reaper, e o NiX Studio entra lá
+pelo Maestro. O documento fica como registro do que seria preciso, caso a decisão mude.
 
 ## 1. Resumo
 
