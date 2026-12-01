@@ -15,6 +15,9 @@ import TimelineIcon from './icons/TimelineIcon.vue'
 import SparklesIcon from './icons/SparklesIcon.vue'
 import LibraryIcon from './icons/LibraryIcon.vue'
 import NotesHelp from '../score/help/NotesHelp.vue'
+// NiX Studio: the DAW's view switch and the theme switch (src/nix)
+import NixDawViews from '../../nix/NixDawViews.vue'
+import NixThemeToggle from '../../nix/NixThemeToggle.vue'
 
 const orchestrator = useOrchestratorStore()
 const route = useRoute()
@@ -119,11 +122,13 @@ const FOCUS = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visi
           <span v-if="s.current" class="accent-gradient absolute inset-x-2 bottom-0 h-0.5 rounded-full md:inset-x-3" aria-hidden="true"></span>
         </router-link>
       </nav>
+      <NixDawViews />
 
       <div class="ms-auto flex min-w-0 shrink items-center gap-1 sm:gap-1.5">
         <!-- the status unit: what holds the GPU and how full the memory is; a click opens the details -->
         <ResourceMeters class="sm:me-1 md:me-2" />
         <div class="hidden items-center gap-1 md:flex">
+          <NixThemeToggle />
           <HeaderLanguage />
           <!-- Models and settings: a settings page, so a gear beside the help rather than a section -->
           <router-link

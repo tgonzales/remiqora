@@ -11,7 +11,19 @@ edit upstream's files: the brand is described here and applied at build time. Wh
 | `.github/README.md` | the page GitHub shows instead of upstream's README |
 | `.github/workflows/nix-*.yml` | brand check, installers, weekly sync |
 
-Only what a person sees changes. File names, functions, environment variables (`REMIQORA_*`), `localStorage`
+Since December 2026 the branch also carries a redesign of the editor, and that part does edit upstream files:
+
+| | |
+|---|---|
+| `frontend/src/nix/` | NiX Studio's own screens: the DAW's Mixer and Maestro views, the view and theme switches. New files only. |
+| `frontend/src/views/editor/EditorPage.vue` | Edited: the three views replace the docked mixer and arranger panels. Expect conflicts here on a sync. |
+| `frontend/src/components/editor/AiPartPanel.vue` | Edited lightly: its job cards can be shown elsewhere (the Maestro view), and it takes a suggested description. |
+| `frontend/src/components/shared/AppHeader.vue` | Edited lightly: two components added to the header. |
+
+Every edit in those three files is marked with a "NiX Studio" comment. When upstream changes the same lines, keep
+upstream's change and put the marked lines back.
+
+Outside the redesign, only what a person sees changes. File names, functions, environment variables (`REMIQORA_*`), `localStorage`
 keys and i18n keys keep their upstream names.
 
 ## What is where
@@ -19,7 +31,7 @@ keys and i18n keys keep their upstream names.
 | File | What it does |
 |---|---|
 | `brand.config.mjs` | The name, the links, and the rules: which lines change beyond the plain name swap. |
-| `theme.css` | The app's colours (earth tones, brass and copper): overrides upstream's theme tokens. |
+| `theme.css` | The app's colours (Marino + Teal, dark and light): overrides upstream's theme tokens. |
 | `desktop-theme.css` | The same colours for the desktop first-run screen. |
 | `assets/` | `mark.svg` (favicon and logo), `icon.svg` → `icon.png` (app icon; `node brand/render-icon.cjs`). |
 | `vite-plugin.mjs` | Applies all of it to the frontend, in `npm run dev` and `npm run build` alike. |

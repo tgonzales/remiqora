@@ -77,18 +77,18 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, css: string, text?: s
   return node
 }
 const FONT = "font:15px/1.5 'Inter',system-ui,'Segoe UI',Roboto,sans-serif;"
-const BUTTON = `${FONT}font-weight:600;color:#fff;background:linear-gradient(135deg,#b9722a,#a9512b);border:0;border-radius:10px;padding:11px 20px;cursor:pointer;`
+const BUTTON = `${FONT}font-weight:600;color:#fff;background:linear-gradient(135deg,#087f78,#0b6f8f);border:0;border-radius:10px;padding:11px 20px;cursor:pointer;`
 
 function showSignIn(session: SsoSession, message?: string, busy = false): void {
   const host = document.getElementById('app') ?? document.body
-  const screen = el('main', `${FONT}position:fixed;inset:0;display:grid;place-items:center;padding:24px;background:#15110d;color:#efe6d6;`)
-  const card = el('div', 'width:100%;max-width:380px;display:flex;flex-direction:column;align-items:center;gap:14px;padding:36px 28px;text-align:center;background:#201a14;border:1px solid #40332a;border-radius:16px;')
+  const screen = el('main', `${FONT}position:fixed;inset:0;display:grid;place-items:center;padding:24px;background:#04131f;color:#e6eef3;`)
+  const card = el('div', 'width:100%;max-width:380px;display:flex;flex-direction:column;align-items:center;gap:14px;padding:36px 28px;text-align:center;background:#082131;border:1px solid #1b3d50;border-radius:16px;')
   const mark = el('div', 'width:56px;height:56px;')
   mark.innerHTML = markSvg
   mark.setAttribute('aria-hidden', 'true')
-  card.append(mark, el('h1', 'margin:0;font-size:22px;font-weight:700;', 'NiX Studio'), el('p', 'margin:0;color:#ab9c88;', busy ? T.working : T.lead))
+  card.append(mark, el('h1', 'margin:0;font-size:22px;font-weight:700;', 'NiX Studio'), el('p', 'margin:0;color:#8fa6b5;', busy ? T.working : T.lead))
   if (message) {
-    const note = el('p', 'margin:0;color:#e9c27d;font-size:14px;', message)
+    const note = el('p', 'margin:0;color:#7fe3d8;font-size:14px;', message)
     note.setAttribute('role', 'alert')
     card.append(note)
   }
@@ -110,15 +110,15 @@ function showSignIn(session: SsoSession, message?: string, busy = false): void {
 function mountAccount(session: SsoSession, user: User): void {
   const label = user.name || user.email || T.account
   const wrap = el('div', `${FONT}position:fixed;right:12px;bottom:12px;z-index:60;`)
-  const chip = el('button', 'width:32px;height:32px;border-radius:50%;border:1px solid #40332a;background:#2a2219;color:#e9c27d;font:600 13px Inter,system-ui,sans-serif;cursor:pointer;', label.trim().charAt(0).toUpperCase())
+  const chip = el('button', 'width:32px;height:32px;border-radius:50%;border:1px solid #1b3d50;background:#0e2b3c;color:#7fe3d8;font:600 13px Inter,system-ui,sans-serif;cursor:pointer;', label.trim().charAt(0).toUpperCase())
   chip.type = 'button'
   chip.title = label
   chip.setAttribute('aria-label', `${T.account}: ${label}`)
   chip.setAttribute('aria-expanded', 'false')
-  const menu = el('div', 'position:absolute;right:0;bottom:40px;min-width:220px;display:none;flex-direction:column;gap:2px;padding:12px;background:#201a14;border:1px solid #40332a;border-radius:12px;box-shadow:0 8px 24px rgb(0 0 0/.5);color:#efe6d6;')
+  const menu = el('div', 'position:absolute;right:0;bottom:40px;min-width:220px;display:none;flex-direction:column;gap:2px;padding:12px;background:#082131;border:1px solid #1b3d50;border-radius:12px;box-shadow:0 8px 24px rgb(0 0 0/.5);color:#e6eef3;')
   if (user.name) menu.append(el('strong', 'font-size:14px;', user.name))
-  if (user.email) menu.append(el('span', 'font-size:13px;color:#ab9c88;overflow-wrap:anywhere;', user.email))
-  const out = el('button', `${FONT}margin-top:10px;padding:7px 12px;font-size:14px;color:#efe6d6;background:#2a2219;border:1px solid #40332a;border-radius:8px;cursor:pointer;`, T.signOut)
+  if (user.email) menu.append(el('span', 'font-size:13px;color:#8fa6b5;overflow-wrap:anywhere;', user.email))
+  const out = el('button', `${FONT}margin-top:10px;padding:7px 12px;font-size:14px;color:#e6eef3;background:#0e2b3c;border:1px solid #1b3d50;border-radius:8px;cursor:pointer;`, T.signOut)
   out.type = 'button'
   out.addEventListener('click', () => void signOut(session))
   menu.append(out)

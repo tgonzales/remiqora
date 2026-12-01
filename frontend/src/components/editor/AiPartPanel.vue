@@ -10,6 +10,7 @@ import { useAceStepStore } from '../../stores/aceStep'
 import { jobLabel, useAiPartsStore } from '../../stores/aiParts'
 import type { AiPartJob, AiPartRequest } from '../../stores/aiParts'
 import { useEditorStore } from '../../stores/editor'
+import { suggestedCaption } from '../../nix/maestroBus'
 import type { HeldClip } from '../../stores/editor'
 import { useOrchestratorStore } from '../../stores/orchestrator'
 import { useStableAudioStore } from '../../stores/stableAudio'
@@ -40,7 +41,8 @@ import NotInstalled from '../shared/NotInstalled.vue'
 import { useFeaturesStore } from '../../stores/features'
 
 /** dock: where the editor put the panel; beside the timeline it is a narrow column, so it does not cap its height. */
-const props = defineProps<{ buffers: Map<string, AudioBuffer>; dock?: DockSide }>()
+// NiX Studio: resultsTo is where the job cards are shown instead of under the form (the Maestro view)
+const props = defineProps<{ buffers: Map<string, AudioBuffer>; dock?: DockSide; resultsTo?: string }>()
 /** Beside the timeline: the top row is laid out on purpose (title and close, modes 2x2, hint, action). */
 const narrow = computed(() => props.dock === 'right')
 const emit = defineEmits<{ close: []; 'play-from': [sec: number]; guide: [] }>()
@@ -84,6 +86,12 @@ const CONTINUE_CTX = 240
 const mode = ref<AiMode>('lego')
 const track = ref<AiTrack>('drums')
 const captions = reactive<Record<AiMode, string>>({ lego: '', repaint: '', continue: '', cover: '' })
+// NiX Studio: a suggestion picked on the Maestro page becomes the description of the current mode
+watch(suggestedCaption, (text) => {
+  if (!text) return
+  captions[mode.value] = text
+  suggestedCaption.value = null
+})
 const lyrics = ref('')
 /** '' = auto: read from the letters of the lyrics (ACE-Step itself would assume English). */
 const vocalLanguage = ref('')
@@ -778,8 +786,9 @@ function statusText(job: AiPartJob): string {
     </div>
 
     <!-- Jobs, newest first, as a strip of cards -->
-    <div v-if="jobs.length" class="flex gap-3 overflow-x-auto pb-1">
-      <div v-for="job in jobs" :key="job.id" class="flex w-80 shrink-0 flex-col gap-2 rounded-lg border border-border bg-panel-2 p-3">
+    <Teleport defer :to="props.resultsTo || 'body'" :disabled="!props.resultsTo">
+    <div v-if="jobs.length" :class="props.resultsTo ? 'grid grid-cols-[repeat(auto-fill,minmax(17rem,1fr))] gap-3' : 'flex gap-3 overflow-x-auto pb-1'">
+      <div v-for="job in jobs" :key="job.id" class="flex flex-col gap-2 rounded-lg border border-border bg-panel-2 p-3" :class="props.resultsTo ? 'min-w-0' : 'w-80 shrink-0'">
         <div class="flex items-start justify-between gap-2">
           <div class="min-w-0">
             <p class="flex items-center gap-1.5 text-sm font-medium text-text">
@@ -835,6 +844,7 @@ function statusText(job: AiPartJob): string {
         >{{ t('aiPart.cancel') }}</button>
       </div>
     </div>
+    </Teleport>
 
     <!-- The help windows, in the editor guide's look (HelpBody, HelpSection, HelpTable) -->
     <HelpModal :open="helpOpen === 'description'" :title="t('aiPart.help.title')" wide @close="helpOpen = null">

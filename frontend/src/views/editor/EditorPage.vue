@@ -6,8 +6,7 @@ import { useEditorStore } from '../../stores/editor'
 import { useAiPartsStore } from '../../stores/aiParts'
 import { useTimelineEngine } from '../../composables/useTimelineEngine'
 import { getSharedAudioCtx } from '../../composables/audioPlayback'
-import { decodeStem, defaultMasterSettings, defaultChannelSettings } from '../../audio/mixerEngine'
-import type { ChannelSettings } from '../../audio/mixerEngine'
+import { decodeStem } from '../../audio/mixerEngine'
 import { clipDuration, stretchFactor, warpKey } from '../../audio/timelineTypes'
 import type { Clip, EditorTool } from '../../audio/timelineTypes'
 import { encodeWav } from '../../audio/wavEncoder'
@@ -17,7 +16,6 @@ import { timeStretchBuffer } from '../../audio/timeStretchEngine'
 import { TRACK_COLORS } from '../../utils/trackColors'
 import { detectBpm } from '../../audio/bpmDetector'
 import * as tracksApi from '../../api/tracks'
-import ChannelStrip from '../../components/shared/ChannelStrip.vue'
 import TimelineLane from '../../components/editor/TimelineLane.vue'
 import LibraryPicker from '../../components/editor/LibraryPicker.vue'
 import EditorHelpModal from '../../components/editor/EditorHelpModal.vue'
@@ -40,14 +38,16 @@ import CursorIcon from '../../components/shared/icons/CursorIcon.vue'
 import KnifeIcon from '../../components/shared/icons/KnifeIcon.vue'
 import EraserIcon from '../../components/shared/icons/EraserIcon.vue'
 import TrackHeightIcon from '../../components/shared/icons/TrackHeightIcon.vue'
-import MixerIcon from '../../components/shared/icons/MixerIcon.vue'
 import PlusIcon from '../../components/shared/icons/PlusIcon.vue'
 import RedoIcon from '../../components/shared/icons/RedoIcon.vue'
 import SaveIcon from '../../components/shared/icons/SaveIcon.vue'
-import SparklesIcon from '../../components/shared/icons/SparklesIcon.vue'
 import SampleIcon from '../../components/shared/icons/SampleIcon.vue'
 import UndoIcon from '../../components/shared/icons/UndoIcon.vue'
 import { useFeaturesStore } from '../../stores/features'
+// NiX Studio: the DAW's three views (src/nix)
+import NixMixerView from '../../nix/NixMixerView.vue'
+import NixMaestroView from '../../nix/NixMaestroView.vue'
+import { useDawView } from '../../nix/dawView'
 
 const props = defineProps<{ id: string }>()
 
@@ -77,6 +77,14 @@ const aiPanelMounted = ref(false)
 /** The samples panel likewise: its results keep arriving while it is hidden. */
 const showSfxPanel = ref(false)
 const sfxPanelMounted = ref(false)
+// NiX Studio: the DAW has three views, the timeline (editor), the mixer and the Maestro (the AI arranger as a
+// page). The mixer and the arranger are no longer panels docked around the timeline.
+const { view: dawView, setView: setDawView } = useDawView()
+watch(dawView, (v) => {
+  if (v !== 'maestro') return
+  aiPanelMounted.value = true
+  showAiPanel.value = true
+}, { immediate: true })
 /** The mixer under the timeline folds away to give the tracks the height; remembered in this browser. */
 const MIXER_KEY = 'remiqora_editor_mixer'
 function readMixerOpen(): boolean {
@@ -187,9 +195,7 @@ function placeOf(panel: DockPanel): DockSide {
   return docks[panel] === 'right' && !wideScreen.value ? 'bottom' : docks[panel]
 }
 const rightDockUsed = computed(() =>
-  (aiPanelMounted.value && showAiPanel.value && placeOf('ai') === 'right')
-  || (sfxPanelMounted.value && showSfxPanel.value && placeOf('sfx') === 'right')
-  || (mixerOpen.value && placeOf('mixer') === 'right'),
+  sfxPanelMounted.value && showSfxPanel.value && placeOf('sfx') === 'right',
 )
 
 const workAreaEl = ref<HTMLElement | null>(null)
@@ -357,10 +363,6 @@ function playFrom(sec: number): void {
   if (!store.playing) void play()
 }
 
-function toggleAiPanel(): void {
-  aiPanelMounted.value = true
-  showAiPanel.value = !showAiPanel.value
-}
 function toggleSfxPanel(): void {
   sfxPanelMounted.value = true
   showSfxPanel.value = !showSfxPanel.value
@@ -535,12 +537,6 @@ const selectedLane = computed(() => {
   return null
 })
 
-const selectedLaneLevel = computed(() => {
-  if (!selectedLane.value) return { peak: 0, clipping: false }
-  const idx = store.project.lanes.findIndex(l => l.id === selectedLane.value!.id)
-  return laneLevels.value[idx] || { peak: 0, clipping: false }
-})
-
 const gridStepSec = computed(() => {
   const pps = store.project.pxPerSecond
   if (rulerMode.value === 'time') {
@@ -614,15 +610,6 @@ const snapCandidates = computed<number[]>(() => {
     }
   }
   return edges
-})
-
-const masterAsChannel = computed<ChannelSettings>({
-  get: () => ({ ...store.project.master, pan: 0, muted: false, solo: false }),
-  set: (v) => {
-    const { pan: _pan, muted: _muted, solo: _solo, ...rest } = v
-    // Live value; the strip's commit event records the undo step on release.
-    store.updateMasterSettings(rest, false)
-  },
 })
 
 function formatTime(sec: number): string {
@@ -1304,7 +1291,7 @@ onBeforeRouteLeave((_to, _from, next) => {
           <PauseIcon v-else class="w-[13px] h-[13px]" />
         </button>
         <span class="w-24 shrink-0 text-xs tabular-nums text-text-dim">{{ formatTime(store.playheadSec) }} / {{ formatTime(store.totalDuration) }}</span>
-        <label class="flex items-center gap-2 text-xs text-text-dim">
+        <label v-show="dawView === 'editor'" class="flex items-center gap-2 text-xs text-text-dim">
           {{ t('editor.zoom') }}
           <input
             type="range"
@@ -1329,7 +1316,7 @@ onBeforeRouteLeave((_to, _from, next) => {
           />
         </label>
         
-        <label class="flex items-center gap-1.5 text-xs text-text-dim" :title="t('editor.trackHeight')">
+        <label v-show="dawView === 'editor'" class="flex items-center gap-1.5 text-xs text-text-dim" :title="t('editor.trackHeight')">
           <TrackHeightIcon class="h-3.5 w-3.5 shrink-0" />
           <input
             type="range"
@@ -1343,7 +1330,7 @@ onBeforeRouteLeave((_to, _from, next) => {
           />
         </label>
 
-        <div class="flex items-center overflow-hidden rounded border border-border" role="group" :aria-label="t('editor.tools.label')">
+        <div v-show="dawView === 'editor'" class="flex items-center overflow-hidden rounded border border-border" role="group" :aria-label="t('editor.tools.label')">
           <button
             v-for="(x, i) in TOOLS"
             :key="x.id"
@@ -1358,7 +1345,7 @@ onBeforeRouteLeave((_to, _from, next) => {
             <component :is="x.icon" class="h-3.5 w-3.5 shrink-0" />
           </button>
         </div>
-        <button
+        <button v-show="dawView === 'editor'"
           type="button"
           class="flex items-center overflow-hidden rounded border border-border text-xs font-medium tabular-nums"
           :title="t('editor.rulerTitle')"
@@ -1369,7 +1356,7 @@ onBeforeRouteLeave((_to, _from, next) => {
           <span class="px-2 py-1" :class="rulerMode === 'time' ? 'bg-accent1/10 text-accent1' : 'text-text-dim'">0:00</span>
           <span class="border-l border-border px-2 py-1" :class="rulerMode === 'bars' ? 'bg-accent1/10 text-accent1' : 'text-text-dim'">1 | 2</span>
         </button>
-        <button
+        <button v-show="dawView === 'editor'"
           type="button"
           class="flex items-center gap-1.5 rounded border px-2 py-1 text-xs font-medium"
           :class="store.project.snapEnabled ? 'border-accent1 text-accent1 bg-accent1/10' : 'border-border text-text-dim hover:bg-panel'"
@@ -1431,29 +1418,7 @@ onBeforeRouteLeave((_to, _from, next) => {
             </div>
           </div>
 
-          <button
-            type="button"
-            class="flex items-center gap-1.5 rounded border px-2 py-1 text-xs font-medium"
-            :class="mixerOpen ? 'border-accent1 text-accent1 bg-accent1/10' : 'border-border text-text-dim hover:bg-panel'"
-            :aria-pressed="mixerOpen"
-            :title="t('editor.mixerTitle')"
-            @click="mixerOpen = !mixerOpen"
-          >
-            <MixerIcon class="h-3.5 w-3.5 shrink-0" />
-            {{ t('editor.mixer') }}
-          </button>
-          <button
-            type="button"
-            class="flex items-center gap-1.5 whitespace-nowrap rounded-lg border px-3 py-1.5 text-xs font-medium transition-all duration-200 active:scale-95"
-            :class="showAiPanel ? 'border-accent1 bg-accent1/10 text-accent1' : 'border-accent1/50 text-text hover:bg-panel'"
-            :aria-pressed="showAiPanel"
-            :title="t('aiPart.buttonTitle')"
-            @click="toggleAiPanel"
-          >
-            <SparklesIcon class="h-3.5 w-3.5 shrink-0" />
-            {{ t('aiPart.button') }}
-          </button>
-          <button
+          <button v-show="dawView === 'editor'"
             type="button"
             class="flex items-center gap-1.5 whitespace-nowrap rounded-lg border px-3 py-1.5 text-xs font-medium transition-all duration-200 active:scale-95"
             :class="showSfxPanel ? 'border-accent1 bg-accent1/10 text-accent1' : 'border-accent1/50 text-text hover:bg-panel'"
@@ -1464,7 +1429,7 @@ onBeforeRouteLeave((_to, _from, next) => {
             <SampleIcon class="h-3.5 w-3.5 shrink-0" />
             {{ t('sfx.button') }}
           </button>
-          <button type="button" class="flex items-center gap-1.5 rounded-lg border border-border/60 px-3 py-1.5 text-xs font-medium text-text hover:bg-panel transition-all duration-200 active:scale-95" @click="onAddLaneClick">
+          <button v-show="dawView === 'editor'" type="button" class="flex items-center gap-1.5 rounded-lg border border-border/60 px-3 py-1.5 text-xs font-medium text-text hover:bg-panel transition-all duration-200 active:scale-95" @click="onAddLaneClick">
             <PlusIcon class="h-3.5 w-3.5 shrink-0" />
             {{ t('editor.addTrack') }}
           </button>
@@ -1475,7 +1440,7 @@ onBeforeRouteLeave((_to, _from, next) => {
       <!-- Work area: the timeline, with the AI arranger and the mixer docked above, beside or under it
            (drag a panel by its grip). The panels are teleported into these targets below. -->
       <div ref="workAreaEl" class="relative flex min-h-0 flex-1 gap-3">
-        <div class="flex min-h-0 min-w-0 flex-1 flex-col gap-3">
+        <div v-show="dawView === 'editor'" class="flex min-h-0 min-w-0 flex-1 flex-col gap-3">
           <div id="editor-dock-top" class="contents"></div>
           <!-- some clips play tracks that are in the library's trash: one click puts them back -->
           <div
@@ -1623,7 +1588,10 @@ onBeforeRouteLeave((_to, _from, next) => {
           <p v-if="exportError" class="rounded-lg bg-status-failed/10 p-2 text-xs text-status-failed">{{ exportError }}</p>
           <p v-if="exportedOk" class="rounded-lg bg-panel-2 p-2 text-xs text-text-dim">{{ exportedKind === 'daw' ? t('editor.exportedForDaw') : t('editor.exportedAsNewTrack') }}</p>
         </div>
-        <div v-show="rightDockUsed" id="editor-dock-right" class="flex min-h-0 w-[26rem] shrink-0 flex-col gap-3 overflow-y-auto"></div>
+        <div v-show="rightDockUsed && dawView === 'editor'" id="editor-dock-right" class="flex min-h-0 w-[26rem] shrink-0 flex-col gap-3 overflow-y-auto"></div>
+        <!-- NiX Studio: the other two views take the timeline's place -->
+        <NixMixerView v-if="dawView === 'mixer'" :lane-levels="laneLevels" :master-level="masterLevel" />
+        <NixMaestroView v-show="dawView === 'maestro'" @seek="seek" />
 
         <!-- Drop zones while a panel is dragged by its grip -->
         <div v-if="draggingPanel" class="pointer-events-none absolute inset-0 z-40" aria-hidden="true">
@@ -1639,12 +1607,8 @@ onBeforeRouteLeave((_to, _from, next) => {
         </div>
       </div>
 
-      <Teleport v-if="aiPanelMounted" defer :to="`#editor-dock-${placeOf('ai')}`">
-        <AiPartPanel v-show="showAiPanel" :dock="placeOf('ai')" :buffers="buffers" @play-from="playFrom" @close="showAiPanel = false" @guide="showArrangerGuide = true">
-          <template #handle>
-            <DockHandle :side="docks.ai" :label="t('editor.dock.moveArranger')" @move="(side) => (docks.ai = side)" @drag-start="(e) => onDockDragStart('ai', e)" />
-          </template>
-        </AiPartPanel>
+      <Teleport v-if="aiPanelMounted" defer to="#nix-maestro-form">
+        <AiPartPanel v-show="dawView === 'maestro'" dock="right" results-to="#nix-maestro-results" :buffers="buffers" @play-from="playFrom" @close="setDawView('editor')" @guide="showArrangerGuide = true" />
       </Teleport>
       <Teleport v-if="sfxPanelMounted" defer :to="`#editor-dock-${placeOf('sfx')}`">
         <SfxPanel v-show="showSfxPanel" :dock="placeOf('sfx')" :buffers="buffers" @play-from="playFrom" @close="showSfxPanel = false">
@@ -1652,47 +1616,6 @@ onBeforeRouteLeave((_to, _from, next) => {
             <DockHandle :side="docks.sfx" :label="t('editor.dock.moveSfx')" @move="(side) => (docks.sfx = side)" @drag-start="(e) => onDockDragStart('sfx', e)" />
           </template>
         </SfxPanel>
-      </Teleport>
-      <Teleport defer :to="`#editor-dock-${placeOf('mixer')}`">
-        <!-- Channel Strip Panel: the mixer with its effects -->
-        <div
-          v-show="mixerOpen"
-          class="flex w-full gap-2 rounded-lg border border-border/60 bg-panel/70 p-3 shadow-sm backdrop-blur-md"
-          :class="placeOf('mixer') === 'right' ? 'shrink-0 flex-col' : 'items-start overflow-x-hidden lg:max-h-[42svh] lg:min-h-[7rem] lg:overflow-y-auto'"
-        >
-          <DockHandle class="self-start" :side="docks.mixer" :label="t('editor.dock.moveMixer')" @move="(side) => (docks.mixer = side)" @drag-start="(e) => onDockDragStart('mixer', e)" />
-          <div class="flex min-w-0 flex-1 gap-4" :class="placeOf('mixer') === 'right' ? 'flex-col' : 'items-start'">
-            <!-- Left sidebar (Channel Strip) -->
-            <div class="flex-1 min-w-0 flex flex-col gap-2">
-              <ChannelStrip
-                v-if="selectedLane"
-                :model-value="selectedLane.settings"
-                :label="(selectedLane?.name || '') + ' ' + t('editor.settings')"
-                show-pan-mute-solo
-                show-meter
-                :level="selectedLaneLevel.peak || 0"
-                :clipping="selectedLaneLevel.clipping || false"
-                @update:model-value="(v) => store.updateLaneSettings(selectedLane!.id, v, false)"
-                @commit="store.commitSnapshot()"
-                @reset="store.updateLaneSettings(selectedLane!.id, defaultChannelSettings())"
-              />
-              <div v-else class="flex h-24 items-center justify-center rounded-xl border border-border/50 bg-panel-2/30 p-4 text-xs text-text-dim text-center w-full">
-                {{ t('editor.selectTrackToEdit') }}
-              </div>
-            </div>
-      
-            <!-- Master Channel -->
-            <div class="flex-1 min-w-0">
-              <ChannelStrip
-                :model-value="masterAsChannel"
-                :label="t('editor.master')"
-                @update:model-value="(v) => (masterAsChannel = v)"
-                @commit="store.commitSnapshot()"
-                @reset="store.updateMasterSettings(defaultMasterSettings())"
-              />
-            </div>
-          </div>
-        </div>
       </Teleport>
     </template>
 

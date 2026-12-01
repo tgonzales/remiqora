@@ -1,9 +1,9 @@
 
-/* ---- NiX Studio theme (appended by brand/apply.mjs): the same earth tones as the app, brand/theme.css ---- */
+/* ---- NiX Studio theme (appended by brand/apply.mjs): the same Marino + Teal as the app, brand/theme.css ---- */
 :root {
-  --night: #15110d; --panel: #201a14; --hairline: #40332a; --edge: #8c7862;
-  --paper: #efe6d6; --soft: #d6c9b4; --mute: #ab9c88; --violet: #d99a4a; --violet-hi: #e9c27d;
-  --grad: linear-gradient(90deg, #b9722a, #a9512b);
+  --night: #04131f; --panel: #082131; --hairline: #1b3d50; --edge: #5d7d90;
+  --paper: #e6eef3; --soft: #c5d3dc; --mute: #8fa6b5; --violet: #3fd2c5; --violet-hi: #7fe3d8;
+  --grad: linear-gradient(90deg, #19c3b6, #1aa7c9);
 }
-body { background: #1a1510; }
-.track { background: #2e251c; }
+body { background: #071a27; }
+.track { background: #12303f; }

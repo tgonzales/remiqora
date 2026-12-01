@@ -1,35 +1,81 @@
 /*
- * NiX Studio theme: earth tones, brass and copper. Loaded after upstream's style.css (see vite-plugin.mjs), it
- * only redefines the tokens of upstream's @theme block, so every component follows without being edited.
+ * NiX Studio theme: Marino + Teal. Deep navy grounds with a teal accent, in a dark version (the default) and a
+ * light one. Loaded after upstream's style.css (see vite-plugin.mjs), it only redefines the tokens of upstream's
+ * @theme block, so every component follows without being edited.
  *
- * Contrast, checked against bg / panel / panel-2:
- *   text      15.2 / 13.9 / 12.6     text-dim  7.0 / 6.4 / 5.9     accent (light text) 11.2 / 10.2 / 9.3
- *   accent1    4.9 /  4.5 /  4.1 as text; white on accent1 3.8, on accent2 5.2 (upstream: 4.0 and 3.5)
- *   Every colour token of upstream's @theme is either redefined here or listed as kept in check.mjs:
- *   a token upstream adds later would otherwise keep upstream's purple, and the check fails until it is placed.
- *   slider track 4.1 on panel (upstream 3.3)
+ * The light version is chosen with data-theme="light" on <html> (frontend/src/nix/theme.ts keeps the choice).
+ *
+ * Contrast, dark, against bg / panel / panel-2:
+ *   text 16.0 / 14.1 / 12.5     text-dim 7.4 / 6.5 / 5.8     accent1 8.5 / 7.5 / 6.7
+ *   white on accent1-strong 4.9, on accent2-strong 5.7; slider track 3.8 on panel
+ * Contrast, light, against bg / panel / panel-2:
+ *   text 15.8 / 17.4 / 15.3     text-dim 5.2 / 5.7 / 5.0     accent1-text 5.1 / 5.6 / 4.9
+ *   white on accent1-strong 4.8, on accent2-strong 5.7; slider track 3.8 on panel
+ *
+ * Every colour token of upstream's @theme is either redefined here or listed as kept in check.mjs: a token
+ * upstream adds later would otherwise keep upstream's purple, and the check fails until it is placed.
  */
 :root {
-  --color-bg: #15110d;          /* espresso */
-  --color-panel: #201a14;       /* dark walnut */
-  --color-panel-2: #2a2219;
-  --color-border: #40332a;      /* aged leather */
-  --color-slider-track: #8c7862;
-  --color-text: #efe6d6;        /* parchment */
-  --color-text-dim: #ab9c88;
-  --color-accent1: #b9722a;     /* brass */
-  --color-accent2: #a9512b;     /* copper */
-  --color-accent: #e9c27d;      /* polished brass, for small text */
-  /* since upstream 0.7: fills behind white text (5.5:1 and 7.0:1) and accent-coloured text such as links
-   * (7.8 / 7.1 / 6.5 on bg / panel / panel-2) */
-  --color-accent1-strong: #9a5a1c;
-  --color-accent2-strong: #8f4326;
-  --color-accent1-text: #d99a4a;
-  --color-status-running: #5fc4b4;  /* verdigris, in place of sky blue */
+  color-scheme: dark;
+  --color-bg: #04131f;          /* deep sea */
+  --color-panel: #082131;       /* navy */
+  --color-panel-2: #0e2b3c;
+  --color-border: #1b3d50;
+  --color-slider-track: #5d7d90;
+  --color-text: #e6eef3;
+  --color-text-dim: #8fa6b5;
+  --color-accent1: #19c3b6;     /* teal: text, borders, lights, waveforms */
+  --color-accent2: #1aa7c9;     /* the gradient's other end */
+  --color-accent: #7fe3d8;      /* light teal, for small text */
+  --color-accent1-strong: #087f78;  /* fills behind white text */
+  --color-accent2-strong: #0b6f8f;
+  --color-accent1-text: #3fd2c5;    /* links */
+  --color-status-running: #5ab0f0;
+  --color-status-cancelled: #8b95a1;
+
+  /* NiX-only tokens, for what upstream draws with literal dark-theme colours (see brand.config.mjs) */
+  --nix-wave-rest: rgba(255, 255, 255, 0.18);   /* the part of a waveform not played yet */
+  --nix-grid-line: rgba(255, 255, 255, 0.10);   /* bar lines on the timeline */
+  --nix-canvas: #071a27;                         /* piano roll and other drawn surfaces */
+  --nix-canvas-line: #12303f;
+  --nix-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
 }
 
-/* Text selection and the caret pick up the brass too. */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --color-bg: #eef5f9;
+  --color-panel: #ffffff;
+  --color-panel-2: #eaf1f7;
+  --color-border: #cfdde8;
+  --color-slider-track: #6f8799;
+  --color-text: #0b1b2b;
+  --color-text-dim: #55687c;
+  --color-accent1: #078f85;
+  --color-accent2: #0b7fa3;
+  --color-accent: #06736b;
+  --color-accent1-strong: #078078;
+  --color-accent2-strong: #0a6f90;
+  --color-accent1-text: #06756d;
+  --color-status-queued: #a16207;
+  --color-status-running: #1f6fb5;
+  --color-status-done: #15803d;
+  --color-status-failed: #dc2626;
+  --color-status-cancelled: #4b5563;
+
+  --nix-wave-rest: rgba(11, 27, 43, 0.22);
+  --nix-grid-line: rgba(11, 27, 43, 0.10);
+  --nix-canvas: #f4f8fb;
+  --nix-canvas-line: #d5e2ec;
+  --nix-shadow: 0 8px 24px rgba(11, 27, 43, 0.12);
+}
+
+/* upstream pins the dark scheme on <html>; the light theme has to take it back */
+html[data-theme="light"] {
+  color-scheme: light;
+}
+
+/* Text selection picks up the teal too. */
 ::selection {
-  background: color-mix(in srgb, var(--color-accent1) 45%, transparent);
+  background: color-mix(in srgb, var(--color-accent1) 40%, transparent);
   color: var(--color-text);
 }

@@ -3,13 +3,13 @@
 <p align="center">An AI music studio that runs entirely on your computer.<br>
 <a href="https://nix-studio.adalink.app">nix-studio.adalink.app</a></p>
 
-<p align="center"><img src="../brand/assets/screenshot-home.png" alt="NiX Studio: the start page" width="860"></p>
+<p align="center"><img src="../brand/assets/screenshot-home.png" alt="NiX Studio: the DAW's timeline view" width="860"></p>
 
 Generate a song from a description or lyrics, split it into stems, rebuild parts with the AI arranger, mix in the
 timeline editor and take the result to your own DAW. Nothing is sent to the cloud.
 
 NiX Studio is a rebrand of [Remiqora](https://github.com/inikolax/remiqora) by Nikolay Cherkashin, used under the
-[MIT licence](../LICENSE). It follows upstream closely: the code is upstream's, and only the name and the look differ.
+[MIT licence](../LICENSE). It follows upstream closely: the code is upstream's, with NiX Studio's own name, look and a redesigned DAW (timeline, mixer and Maestro views).
 
 ## Documentation
 

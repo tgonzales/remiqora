@@ -49,7 +49,9 @@ export default function nixBrand() {
       return out === code ? null : { code: out, map: null }
     },
     transformIndexHtml(html) {
-      return rewrite(html, 'frontend/index.html')
+      // the light theme is put on <html> before anything is painted (src/nix/theme.ts keeps the choice)
+      const early = `<script>try{if(localStorage.getItem('nix_theme')==='light')document.documentElement.dataset.theme='light'}catch(e){}</script>`
+      return rewrite(html, 'frontend/index.html').replace('</head>', `    ${early}\n  </head>`)
     },
     configureServer(server) {
       server.middlewares.use((req, res, next) => {

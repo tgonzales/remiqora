@@ -50,22 +50,25 @@ export const rules = [
   },
 
   // --- frontend: colours drawn on canvases, which CSS tokens cannot reach ----------------------------------------
-  { id: 'waveform-from', required: true, files: /^frontend\/src\/components\/shared\/WaveformPlayer\.vue$/, find: "'#a855f7'", replace: "'#b9722a'" },
-  { id: 'waveform-to', required: true, files: /^frontend\/src\/components\/shared\/WaveformPlayer\.vue$/, find: "'#ec4899'", replace: "'#a9512b'" },
-  { id: 'clip-rms', required: true, files: /^frontend\/src\/components\/editor\/TimelineClip\.vue$/, find: 'rgba(216, 180, 254, 0.9)', replace: 'rgba(233, 194, 125, 0.9)' },
-  { id: 'clip-midi', required: true, files: /^frontend\/src\/components\/editor\/TimelineClip\.vue$/, find: "'#6366f1'", replace: "'#b9722a'" },
+  // canvases cannot use CSS variables directly: the colours are read from the theme, so both themes work
+  { id: 'waveform-from', required: true, files: /^frontend\/src\/components\/shared\/WaveformPlayer\.vue$/, find: "'#a855f7'", replace: "getComputedStyle(document.documentElement).getPropertyValue('--color-accent1').trim()" },
+  { id: 'waveform-to', required: true, files: /^frontend\/src\/components\/shared\/WaveformPlayer\.vue$/, find: "'#ec4899'", replace: "getComputedStyle(document.documentElement).getPropertyValue('--color-accent2').trim()" },
+  { id: 'waveform-rest', required: true, files: /^frontend\/src\/components\/shared\/WaveformPlayer\.vue$/, find: "'rgba(255,255,255,0.18)'", replace: "getComputedStyle(document.documentElement).getPropertyValue('--nix-wave-rest').trim()" },
+  { id: 'lane-grid', required: true, files: /^frontend\/src\/components\/editor\/TimelineLane\.vue$/, find: /rgba\(255,255,255,0\.16\)/g, replace: 'var(--nix-grid-line)' },
+  { id: 'clip-rms', required: true, files: /^frontend\/src\/components\/editor\/TimelineClip\.vue$/, find: 'rgba(216, 180, 254, 0.9)', replace: 'rgba(127, 227, 216, 0.9)' },
+  { id: 'clip-midi', required: true, files: /^frontend\/src\/components\/editor\/TimelineClip\.vue$/, find: "'#6366f1'", replace: "'#19c3b6'" },
   // the piano-roll canvas and its frame: upstream's blue-black becomes the warm panel tone
-  { id: 'midi-bg', required: true, files: /^frontend\/src\/(audio\/miniMidiPlayer\.ts|components\/editor\/PianoRoll\.vue|components\/shared\/MidiPanel\.vue)$/, find: '#161922', replace: '#1a1510' },
-  { id: 'midi-grid', required: true, files: /^frontend\/src\/audio\/miniMidiPlayer\.ts$/, find: '#232936', replace: '#2e251c' },
+  { id: 'midi-bg', required: true, files: /^frontend\/src\/(audio\/miniMidiPlayer\.ts|components\/editor\/PianoRoll\.vue|components\/shared\/MidiPanel\.vue)$/, find: '#161922', replace: '#071a27' },
+  { id: 'midi-grid', required: true, files: /^frontend\/src\/audio\/miniMidiPlayer\.ts$/, find: '#232936', replace: '#12303f' },
 
   // --- frontend, since upstream 0.7: the Notes score editor and the mini waveform write the accents out ---------
   ...Object.entries({
-    '#a855f7': '#b9722a',              // accent1, brass
-    '#ec4899': '#a9512b',              // accent2, copper
-    '#d8b4fe': '#e9c27d',              // light accent for thin lines and small text
-    '#c084fc': '#d99a4a',              // the vocal notes on the overview strip
-    '#f9a8d4': '#e9c27d',              // text of a selected chord chip, on its copper tint
-    'rgba(236,72,153,': 'rgba(169,81,43,',
+    '#a855f7': '#19c3b6',              // accent1, teal
+    '#ec4899': '#1aa7c9',              // accent2
+    '#d8b4fe': '#7fe3d8',              // light accent for thin lines and small text
+    '#c084fc': '#3fd2c5',              // the vocal notes on the overview strip
+    '#f9a8d4': '#7fe3d8',              // text of a selected chord chip, on its tint
+    'rgba(236,72,153,': 'rgba(26,167,201,',
   }).map(([from, to]) => ({
     id: `score-${from}`, required: true,
     files: /^frontend\/src\/components\/(score\/.*|shared\/MiniWave\.vue)$/,
@@ -80,6 +83,9 @@ export const rules = [
     find: /([Rr])epint(ura|[a-z]*)/g,
     replace: (_match, r, rest) => (rest === 'ura' ? `${r}ecriação` : `${r}ecri${rest}`),
   },
+  // The AI arranger is the DAW's Maestro view; the long form first, then the bare word.
+  { id: 'pt-br-maestro-long', required: true, files: PT_BR, find: /[Aa]rranjador de IA/g, replace: 'Maestro' },
+  { id: 'pt-br-maestro', required: true, files: PT_BR, find: /(?<![A-Za-zÀ-ÿ])[Aa]rranjador(?![A-Za-zÀ-ÿ])/g, replace: 'Maestro' },
   // The section is called DAW, as Brazilian musicians call it. Only the labels that name the section change (the
   // menu entry and the library's "made in" labels); running text that says "o editor" stays.
   { id: 'pt-br-daw-label', required: true, files: PT_BR, find: /(["']?editor["']?: )(["'])Editor\2/g, replace: '$1$2DAW$2' },
